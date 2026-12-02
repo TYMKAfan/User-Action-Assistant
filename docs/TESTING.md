@@ -7,7 +7,7 @@ npm test
 npm run check
 ```
 
-core/runtime/connection 单元测试分别覆盖提示词与迁移、真实 index.js 的 DOM/时钟适配行为、独立请求和取消。check 自动对项目及 tests 中所有 JS/MJS 做语法检查，不执行测试模块。
+core/runtime/connection 单元测试分别覆盖提示词与迁移、真实 index.js 的 DOM/时钟适配行为、独立请求和取消；release 测试覆盖打包白名单、已提交源码、开发索引不变、线性更新和版本/依赖拒绝。check 自动对项目、tests 和 scripts 中所有 JS/MJS 做语法检查，不执行测试模块。
 
 ## 一次性隔离集成
 
@@ -39,6 +39,8 @@ ST_SOURCE 仅用于只读复制可信源码和依赖，目前目标固定为已�
 正式测试源码保留在 tests/。任何递归清理前必须核对绝对路径在项目内；旧环境若有联接，先只删除联接自身，不能沿联接清理日常酒馆。脚本会拒绝清理存在异常链接的测试树。
 
 ## 安装/更新与发布
+
+精简 release 的发布及真实 GitHub 云端安装模式见 [分支与发布流程](RELEASE.md)。设置 ST_EXTENSION_GIT_URL 后，隔离测试会经原生安装/更新接口检查 release 的六项文件，再运行既有功能集成。
 
 原生 /api/extensions/install 只接受 HTTP(S) Git 地址。v0.1.1 已完成真实 GitHub 安装与更新验收。v0.2.0 的隔离文件安装及原生加载以本轮报告为准，发布后可对 GitHub 浅克隆做运行文件哈希校验；不得把文件克隆校验说成日常酒馆安装成功。
 

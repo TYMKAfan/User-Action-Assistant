@@ -2,6 +2,13 @@
 
 更新：2026-12-02。当前版本 0.2.0 已完成测试并同步 GitHub；上一发布版为 0.1.1。移交基线 0.1.0 保存在 `efe09cc`，没有可恢复的旧 Git 历史。
 
+## 换机同步与 main/release
+
+- 用户决定使用通用 API 协作，但已明确暂不接入，优先同步并转移开发设备；没有提供 API 参数，不需要在新设备重试 Coding Plan。
+- 增加精简发布脚本和 docs/INSTALL.md 模板，release 固定为五个运行文件加 README，源自已提交 main。保留 release 线性历史，不切换 main 工作树；main 推送不会自动发布，验收后按 docs/RELEASE.md 准备并推送 release。
+- 本地单测 33/33、语法检查 14 项通过；插件运行代码和版本未变。新的真实 GitHub 安装模式已编写，远端分支、默认分支及云端集成的最终结果待本节补充，不将尚未执行的步骤记为通过。
+- 新设备必须 `git clone --branch main ...`，先读 AGENTS.md、本文件、docs/RELEASE.md，再配置自己的提交身份和 SSH。不要复制旧设备私钥、.local、AutoClaw 凭据或私人酒馆数据。
+
 ## AutoClaw 协作接入：未跑通
 
 - 本机 AutoClaw 2.6.0.530 随附 ZCode CLI 0.17.1，help/version 和独立 OAuth 授权已验证。私有状态全部保留在项目 `.local/autoclaw`；不共享至 GitHub 或其他设备。

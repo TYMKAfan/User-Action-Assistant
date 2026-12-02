@@ -49,8 +49,11 @@ try{
     const fixtureSettings=JSON.parse(await readFile(path.join(runtime,'default/content/settings.json'),'utf8'));
     fixtureSettings.firstRun=false;await mkdir(path.join(dataRoot,'default-user'),{recursive:true});
     await writeFile(path.join(dataRoot,'default-user/settings.json'),JSON.stringify(fixtureSettings));
-    const extension=path.join(dataRoot,'default-user/extensions/User-Action-Assistant');await mkdir(extension,{recursive:true});
-    for(const file of ['manifest.json','index.js','core.js','connection.js','style.css'])await cp(path.join(project,file),path.join(extension,file));
+    const extension=path.join(dataRoot,'default-user/extensions/User-Action-Assistant');
+    if(!process.env.ST_EXTENSION_GIT_URL){
+        await mkdir(extension,{recursive:true});
+        for(const file of ['manifest.json','index.js','core.js','connection.js','style.css'])await cp(path.join(project,file),path.join(extension,file));
+    }
     await writeFile(path.join(runtime,'public/uaa-test-isolation.json'),JSON.stringify({nonce}));
     const port=await new Promise((resolve,reject)=>{const probe=net.createServer();probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>{const port=probe.address().port;probe.close(()=>resolve(port));});});
     const base=`http://127.0.0.1:${port}`;
@@ -62,6 +65,16 @@ try{
     if(!ready)throw new Error('Isolated server startup timed out');
     console.log('Owned isolated server ready; running baseline and independent-API integration…');
     const testEnv={ST_TEST_URL:base,ST_TEST_NONCE:nonce,ST_MOCK_URL:mock.url};
+    if(process.env.ST_EXTENSION_GIT_URL){
+        await runNode('tests/cloud-install.mjs',testEnv);
+        const branch=execFileSync('git',['-C',extension,'branch','--show-current'],{encoding:'utf8'}).trim();
+        if(branch!=='release')throw new Error('Cloud installation did not select the release branch');
+        const installedFiles=execFileSync('git',['-C',extension,'ls-tree','-r','--name-only','HEAD'],{encoding:'utf8'}).trim().split('\n').sort();
+        const expected=['README.md','connection.js','core.js','index.js','manifest.json','style.css'].sort();
+        if(JSON.stringify(installedFiles)!==JSON.stringify(expected))throw new Error('Cloud installation contains unexpected development files');
+        await mkdir(path.join(project,'test-results/release'),{recursive:true});
+        await writeFile(path.join(project,'test-results/release/installed-tree.json'),JSON.stringify({branch,commit:execFileSync('git',['-C',extension,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),files:installedFiles},null,2));
+    }
     await runNode('tests/integration.mjs',testEnv);
     await runNode('tests/independent.integration.mjs',testEnv);
     for(const file of ['manifest.json','index.js','core.js','connection.js','style.css']){
