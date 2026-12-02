@@ -81,4 +81,11 @@ npm run test:integration
 
 ## 默认分支的管理权限
 
-需要仓库管理员在 GitHub Settings → General → Default branch 中选择 release 并确认；也可使用具有对应仓库管理权限的正常 GitHub API 认证操作。Git 推送成功不代表默认分支已切换，必须通过公开仓库 API 的 default_branch 与 git ls-remote --symref origin HEAD 再核对。
+需要仓库管理员在 GitHub Settings → General → Default branch 中选择 release 并确认；也可使用具有对应仓库管理权限的正常 GitHub API 认证操作。Git 推送成功不代表默认分支已切换，必须通过 git ls-remote --symref origin HEAD 或正常可访问的公开仓库 API default_branch 核对；API 限流时不得把空结果登记为成功。
+
+## 2026-12-02 实际验收
+
+- 远端 HEAD 指向 release；隔离酒馆未传 branch 参数，原生安装实际选择 release，六项文件、真实面板加载及更新接口检查通过。公开 REST 当时匿名限流，未把 REST 查询记为成功。
+- 单测 33/33、语法检查 14 项、原有功能集成 20/20、独立代理集成 27/27 及五项运行文件哈希通过，模型均模拟。
+- 首次安装的 release 为 764862f；后续 e86aa30 仅更新 README，源为 main 的 bb266d9。另用旧的 GitHub HTTPS 浅克隆实际拉取并快进至 e86aa30，更新后六项文件及运行哈希通过。原生更新接口当时已最新，不能把这两种验证混称为原生接口拉取新提交。
+- 本轮不改插件 0.2.0 版本和已有标签，后续 main 的交接记录可以领先 release；只需确保发布运行文件对应已验收源码。

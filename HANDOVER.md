@@ -8,7 +8,9 @@
 - 增加精简发布脚本和 docs/INSTALL.md 模板，release 固定为五个运行文件加 README，源自已提交 main。保留 release 线性历史，不切换 main 工作树；main 推送不会自动发布，验收后按 docs/RELEASE.md 准备并推送 release。
 - main 与 release 已通过 SSH 推送；首次 release 为 764862f，源提交 b8d71d7。GitHub 远端 HEAD 已指向 release，默认切换已生效；公开 REST 查询当时受匿名限流，未将该查询登记为通过。
 - 本地单测 33/33、语法检查 14 项通过；插件运行代码和版本未变。在项目内隔离 SillyTavern 1.19.1 中，原生云端安装不填分支，实际安装 release，仅六项 Git 跟踪文件，面板加载成功，更新接口 200 且已最新；这是更新检查，不是拉取新提交。随后原有功能集成 20/20、独立代理集成 27/27、五个运行文件哈希比对均通过，未调用付费模型。
-- 隔离服务器、模拟 API 和测试浏览器均已退出，程序/依赖副本及临时数据已清理；保留简要报告到 test-results/release（被 Git 忽略）。桌面酒馆及 AutoClaw 配置未改动。后续 release 文档发布的快进拉取验证另记，不预先计为通过。
+- 隔离服务器、模拟 API 和测试浏览器均已退出，程序/依赖副本及临时数据已清理；保留简要报告到 test-results/release（被 Git 忽略）。桌面酒馆及 AutoClaw 配置未改动。
+- 后续 release 已正常推送到 e86aa30，打包源为 main 的 bb266d9；五个运行文件与通过集成测试的版本相同，仅 README 更新安装说明与源提交。项目内旧 HTTPS 浅克隆已实际从 764862f 快进到 e86aa30，六项文件和五项运行哈希核对通过；该测试是 GitHub Git 拉取，不冒充原生更新接口曾拉取新提交。
+- 本轮最后的 main 交接提交仅补充验收记录，不再改动安装包。release 默认分支已生效；本地 origin/HEAD 也已刷新至 origin/release。新设备以远端 main 最新提交和 release README 的源提交为准，不要求两个分支提交号相同。
 - 新设备必须 `git clone --branch main ...`，先读 AGENTS.md、本文件、docs/RELEASE.md，再配置自己的提交身份和 SSH。不要复制旧设备私钥、.local、AutoClaw 凭据或私人酒馆数据。
 
 ## AutoClaw 协作接入：未跑通
