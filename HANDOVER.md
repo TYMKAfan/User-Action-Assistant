@@ -23,7 +23,7 @@
 
 目标：[TYMKAfan/User-Action-Assistant](https://github.com/TYMKAfan/User-Action-Assistant)，已通过 GitHub API 确认是现有公开仓库，默认 main；接管时远程为空、无 HEAD。
 
-尚未推送。已用 GitHub 官方公布的主机公钥完成 SSH 主机核验；认证返回 `Permission denied (publickey)`。当前没有可用 SSH 认证或 Git Credential Manager GitHub 登录。未创建密钥、未上传公钥、未修改账号授权。不要把空仓库链接作为已经可用的安装源。
+用户随后明确要求配置 SSH 并同步：已创建本项目专用 Ed25519 密钥、限制私钥 Windows 文件权限，并设置仓库本地 core.sshCommand 和专用 known_hosts；未设置全局 Git 配置，未更改 ssh-agent 服务。主机指纹与 GitHub 官方文档一致。用户已登记有写权限的 Deploy key，SSH 返回 `Hi TYMKAfan/User-Action-Assistant! You've successfully authenticated`。私钥保存在用户 .ssh 目录，未进入项目。首次推送与 GitHub 安装验证结果在下一次交接更新；当前先保存已经完成的 SSH 配置记录。详见 docs/SSH-SYNC.md。
 
 本地修复提交 `4b5eaa1`；最终文档及测试准备以本地 main / v0.1.1 为准。新仓库 .git 最初由沙箱账号创建，已通过校验后的元数据副本修复为用户所有，普通 Git 命令已恢复，无需全局 safe.directory 例外。提交使用 Codex 身份，接手设备应设置自己的提交姓名与邮箱。
 
@@ -47,7 +47,9 @@ npm run check
 
 ## 首次发布待办
 
-1. 用户完成 TYMKAfan 的 GitHub 认证。首选在本机生成专用 SSH key，仅公钥添加到 GitHub；不要在聊天粘贴私钥或 Token。也可明确选择现有 GCM 浏览器/设备登录及 HTTPS 推送。
+1. SSH 配置及部署公钥登记已完成，认证通过。不要在聊天粘贴私钥或 Token。
 2. 核对 `git remote -v`、`git log`、`git status`、账号权限，推 main 及经审核的 v0.1.1 标签。
 3. 在隔离酒馆从 HTTPS GitHub 地址安装并执行更新；记录真实提交、标签及结果，再交接。
 4. 用户私人酒馆中的安装由用户决定；真实服务商测试需先确认预算。下一阶段按 docs/V0.2.0-DESIGN.md 实施指定原生连接配置。
+
+本轮开始时工作区另有 `TASK-001.md` 的未提交删除；保持原状，仅提交本轮 SSH/发布记录，不擅自恢复或纳入删除。
