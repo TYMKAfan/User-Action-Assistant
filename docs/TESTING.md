@@ -11,9 +11,11 @@ npm run check
 
 ## 真实集成测试
 
-只对隔离的酒馆运行。不要将脚本指向私人数据实例；它会创建或覆盖 `UAA_Isolated_Test` 虚构角色及该测试用户的偏好。酒馆服务端也须使用全新数据目录，关闭扩展自动更新和 tokenizer 下载，监听 127.0.0.1。启动时从可信本机源码复制受 Git 控制的程序文件，不复制 data、config.yaml 或第三方插件；依赖可只读复用。构建缓存应落到测试 dataRoot。
+所有安装和运行只允许在本项目内的隔离测试目录。不要将脚本指向日常酒馆或私人数据实例；它会创建或覆盖 `UAA_Isolated_Test` 虚构角色及该测试用户的偏好。运行前确认目标服务的程序路径、dataRoot 和监听端口属于本项目隔离实例；仅检查 URL 是 localhost 不足以证明隔离。
 
-本次已获用户授权的布局：`.local/sillytavern`、`.local/st-data`，端口 18765。不要运行 npm install 或更新原酒馆依赖。扩展文件安装在隔离用户的 extensions/User-Action-Assistant，根 manifest/index/core/style 必须存在。
+酒馆服务端须使用全新数据目录，关闭扩展自动更新和 tokenizer 下载，监听 127.0.0.1。按需从可信本机源码只读复制受 Git 控制的程序文件，不复制日常 data、config.yaml 或第三方插件。测试副本的运行依赖独立复制或安装到项目测试目录，不使用指向日常酒馆 node_modules 的联接；不得运行任何会更新原酒馆或共享依赖的命令。构建缓存、浏览器临时资料以及测试进程的 TEMP/TMP 都应定位到本项目临时目录。
+
+历史测试布局为 `.local/sillytavern`、`.local/st-data`，端口 18765；这些可重建文件现已清理，没有常驻测试酒馆。下一次测试按上述隔离要求按需准备。扩展文件仅安装到隔离用户的 extensions/User-Action-Assistant，根 manifest/index/core/style 必须存在。
 
 ```powershell
 # 在隔离酒馆目录启动服务；此处示例中的 dataRoot 应使用项目内绝对路径。
@@ -26,7 +28,9 @@ $env:ST_CHROMIUM_PATH = '<兼容 Chromium 可执行文件>'
 npm run test:integration
 ```
 
-测试报告及截图放 `test-results/`，隔离资料放 `.local/`，均被 Git 忽略。只提交不含私人数据的汇总记录。完成后关闭本次服务及浏览器；清理目录联接本身时不得递归删除指向原酒馆 node_modules 的目标。
+测试报告及截图放 `test-results/`，隔离资料放 `.local/`，均被 Git 忽略。只提交不含私人数据的汇总记录。任务结束时关闭服务及浏览器，删除可重建的隔离程序、虚构用户数据、缓存和无用截图，只保留确有审计用途的简要结果。历史 v0.1.1 的 20 项集成检查摘要归档于 `test-results/baseline-v0.1.1/integration.json`（1038 字节）。
+
+清理前核对目标绝对路径在项目内；如果旧环境仍有目录联接，先核对目标并仅移除联接自身，确认无重解析点后才递归清理。正式测试源码保留在 `tests/`，不能按生成产物删除。
 
 ## 安装/更新与发布
 

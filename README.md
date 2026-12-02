@@ -49,6 +49,8 @@ SillyTavern 浏览器端第三方扩展。根据玩家偏好、行为规则、�
 
 开发测试：在本目录运行 `npm test` 和 `npm run check`（Node.js 18+，无需安装依赖）。真实隔离测试运行方式见 [测试说明](docs/TESTING.md)。开发交接见 [HANDOVER.md](HANDOVER.md)，版本变化见 [CHANGELOG.md](CHANGELOG.md)，独立连接方案见 [v0.2.0 设计](docs/V0.2.0-DESIGN.md)。
 
+开发安装与运行仅限项目内隔离测试目录，不影响日常酒馆。下一版优先评估插件独立 API 地址、模型和参数配置，不要求已有酒馆连接配置；该功能尚未实现。可重建的旧测试环境及截图已清理，正式测试源码与简要结果保留在对应目录。
+
 参考：
 - https://docs.sillytavern.app/for-contributors/writing-extensions/
 - https://github.com/SillyTavern/SillyTavern/blob/release/public/scripts/st-context.js
