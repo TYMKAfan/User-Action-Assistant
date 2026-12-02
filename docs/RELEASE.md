@@ -7,7 +7,7 @@
 | main | 完整源码、测试、开发脚本和交接文档 | 开发设备 |
 | release | manifest.json、index.js、core.js、connection.js、style.css、README.md | 酒馆安装与更新 |
 
-GitHub 默认分支的目标为 release，使普通用户粘贴仓库链接即可安装精简内容；实际切换状态见 HANDOVER.md。默认分支只影响未指定分支的新克隆，已经安装 main 的用户需自行在酒馆扩展管理中切换至 release。
+GitHub 默认分支已设为 release，普通用户粘贴仓库链接即可安装精简内容；2026-12-02 已用远端 Git HEAD 和未指定分支的原生安装核对。默认分支只影响未指定分支的新克隆，已经安装 main 的用户需自行在酒馆扩展管理中切换至 release。
 
 release 与 main 使用相同运行代码，不是额外开发的一套功能。发布脚本从已提交的 main 提取固定白名单，根 README 由 docs/INSTALL.md 生成，记录版本和源提交。首次 release 不继承 main 历史，后续提交以此前 release 为父提交，因此可以正常快进更新；不能把 main 直接合并进 release。
 
@@ -25,7 +25,7 @@ npm test
 npm run check
 ```
 
-先阅读 AGENTS.md、HANDOVER.md 和本文件，按该设备环境清单找到 Node.js 22+ 与 Git。不要把本机绝对工具路径当成其他设备的默认值；没有运行时 npm 依赖，不需要 npm install。
+先阅读 AGENTS.md、HANDOVER.md 和本文件，按该设备环境清单找到 Node.js 22+ 与 Git。不要把本机绝对工具路径当成其他设备的默认值；没有运行时 npm 依赖，不需要 npm install。GitHub 新建 PR 也会默认以 release 为目标，开发 PR 应显式选择 main。
 
 写入前配置自己的提交身份和独立 SSH 认证，见 [SSH 与多设备同步](SSH-SYNC.md)。每台设备创建自己的密钥并登记公钥，不复制旧设备私钥。SSH Deploy key 可用于 Git 推送，不等于 GitHub 仓库管理 API 的账号权限。
 

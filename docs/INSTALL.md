@@ -8,7 +8,7 @@
 
 1. 打开酒馆“扩展 → 从云端安装 / Install extension”。
 2. 填写 `https://github.com/TYMKAfan/User-Action-Assistant`。
-3. 仓库默认分支设为 release 后，分支栏留空即可；切换完成前，分支栏填写 `release`。
+3. 分支栏留空即可，仓库默认分支为精简的 `release`。
 4. 安装完成后刷新页面，在扩展设置中找到“User 行为决策助手”。
 
 后续在酒馆扩展管理中检查并执行更新，再刷新页面。已经安装 main 的用户不会自动切换；可在扩展管理中将本扩展切换至 release。不要手动删除 Git 元数据，否则无法原生拉取更新。无需 npm install。
