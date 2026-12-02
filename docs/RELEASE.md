@@ -16,8 +16,8 @@ release 与 main 使用相同运行代码，不是额外开发的一套功能。
 即使 GitHub 默认 release，开发设备也必须显式克隆 main：
 
 ```powershell
-git clone --branch main https://github.com/TYMKAfan/User-Action-Assistant.git
-cd User-Action-Assistant
+git clone --branch main https://github.com/TYMKAfan/User-Action-Assistant.git SillyTavern-User-Action-Assistant
+cd SillyTavern-User-Action-Assistant
 git status --short --branch
 git fetch origin
 git pull --ff-only origin main
