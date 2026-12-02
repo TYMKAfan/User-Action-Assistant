@@ -2,6 +2,7 @@ export const DEFAULTS = {
     enabled:true, auto:false, collapsed:false, mode:'raw', count:5, recent:3, historyChars:12000,
     preference:'', rules:'', extra:'', summary:true, persona:true, card:true, injectionKeys:'',
     format:'intent', fill:'append', responseLength:1400,
+    settingsVersion:2, connection:'current', apiUrl:'', apiModel:'', auth:'session', temperature:0.7, requestTimeout:60,
     fixed:'继续剧情|继续当前剧情，自然推进。\n观察反应|暂时不作回应，观察对方接下来的反应。\n等待回应|等待对方给出回应。\n自由发挥|根据当前情境和人物性格自由展开。',
 };
 export const SYSTEM = '你是角色扮演中的 User 行为决策助手，不是正文续写者。你的唯一任务是为玩家扮演的 User 提供下一步可选输入。';
@@ -18,10 +19,15 @@ export function normalizeSettings(value) {
         const value=source[key];
         out[key]=typeof value===typeof fallback?value:fallback;
     }
-    for(const [key,choices] of Object.entries({mode:['raw','quiet'],format:['intent','speech','mixed'],fill:['append','replace']}))
+    for(const [key,choices] of Object.entries({mode:['raw','quiet'],format:['intent','speech','mixed'],fill:['append','replace'],connection:['current','custom'],auth:['session','none']}))
         if(!choices.includes(out[key]))out[key]=DEFAULTS[key];
     for(const [key,min,max] of [['count',2,10],['recent',1,20],['historyChars',1000,60000],['responseLength',200,8000]])
         out[key]=clamp(typeof source[key]==='number'||typeof source[key]==='string'?source[key]:undefined,min,max,DEFAULTS[key]);
+    const temperature=source.temperature;
+    out.temperature=(typeof temperature==='number'||typeof temperature==='string')&&String(temperature).trim()!==''&&Number.isFinite(Number(temperature))?Math.min(2,Math.max(0,Number(temperature))):DEFAULTS.temperature;
+    out.requestTimeout=clamp(typeof source.requestTimeout==='number'||typeof source.requestTimeout==='string'?source.requestTimeout:undefined,5,180,60);
+    out.settingsVersion=2;
+    for(const key of ['apiKey','api_key','sessionKey','authorization','__proto__','constructor','prototype'])delete out[key];
     return out;
 }
 export const narrative = chat => (chat||[]).filter(m=>!m.is_system && str(m.mes));

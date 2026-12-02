@@ -31,8 +31,8 @@ npm run check
 ```powershell
 git push origin main
 # 仅在发布一个已经审核的新版本时推对应标签：
-git push origin v0.1.1
-git ls-remote origin refs/heads/main refs/tags/v0.1.1
+git push origin v0.2.0
+git ls-remote origin refs/heads/main refs/tags/v0.2.0
 ```
 
 保留 main 上已有提交，不强推，不移动已发布标签。不要将任何其他项目的 SSH 私钥复制到本仓库。其他设备各自生成并登记自己的部署公钥，以便单独撤销某一台设备的访问。

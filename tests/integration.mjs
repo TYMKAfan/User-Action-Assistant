@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {writeFile, mkdir} from 'node:fs/promises';
 const base=process.env.ST_TEST_URL;
 if(!base||!/^http:\/\/127\.0\.0\.1:\d+$/.test(base))throw new Error('ST_TEST_URL must point to an isolated loopback instance');
+if(!process.env.ST_TEST_NONCE||(await (await fetch(base+'/uaa-test-isolation.json')).json()).nonce!==process.env.ST_TEST_NONCE)throw new Error('Refusing to mutate an unverified test instance');
 if(!process.env.ST_PLAYWRIGHT_MODULE)throw new Error('Set ST_PLAYWRIGHT_MODULE to an existing Playwright package');
 const {chromium}=createRequire(import.meta.url)(process.env.ST_PLAYWRIGHT_MODULE);
 const browser=await chromium.launch({headless:true,executablePath:process.env.ST_CHROMIUM_PATH});
@@ -26,11 +27,12 @@ await page.route('**/*',async route=>{
 });
 const status=()=>page.locator('#uaa-status').innerText();
 const waitDone=()=>page.waitForFunction(()=>!document.getElementById('uaa-generate').disabled);
+const waitReady=async()=>{await page.evaluate(async()=>{window.__uaaLoader=(await import('/scripts/action-loader.js')).loader;});await page.waitForFunction(()=>!window.__uaaLoader.isBlocking());};
 const field=label=>page.locator('#uaa-settings label').filter({has:page.locator('span',{hasText:label})}).locator('input,textarea,select').first();
 try {
     await page.goto(base,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#uaa-panel',{timeout:60000});
-    await page.waitForFunction(async()=>!(await import('/scripts/action-loader.js')).loader.isBlocking());
+    await waitReady();
     await page.waitForFunction(()=>globalThis.SillyTavern?.getContext().characters);
     check('真实扩展加载及面板挂载',await page.locator('#uaa-panel').count()===1);
     await page.evaluate(async()=>{
@@ -57,7 +59,9 @@ try {
     const set=async(label,value)=>{const f=field(label);await f.evaluate((n,v)=>{if(n.type==='checkbox')n.checked=v;else n.value=v;n.dispatchEvent(new Event(n.tagName==='TEXTAREA'?'input':'change',{bubbles:true}));},value);};
     await set('填入方式','append');await set('生成模式','raw');await set('正文完成后自动生成',false);
     await set('常用选项','测试固定|固定测试行动');
-    const textarea=page.locator('#send_textarea');await textarea.fill('保留草稿');
+    const textarea=page.locator('#send_textarea');
+    const setDraft=async value=>{await textarea.evaluate((n,value)=>{n.value=value;n.dispatchEvent(new Event('input',{bubbles:true}));},value);assert.equal(await textarea.inputValue(),value,'draft fixture must exist before clicking an option');};
+    await setDraft('保留草稿');
     const chatLength=await page.evaluate(()=>SillyTavern.getContext().chat.length);
     await page.locator('#uaa-fixed button').click();
     check('固定选项保留草稿且不发请求、不发消息',(await textarea.inputValue())==='保留草稿\n固定测试行动'&&requests.length===0&&await page.evaluate(()=>SillyTavern.getContext().chat.length)===chatLength);
@@ -74,7 +78,7 @@ try {
     check('原生 generateRaw 经模拟网络生成候选',await page.locator('#uaa-dynamic button').count()===2&&requests.length===1);
     check('原生独立请求只含所选资料',JSON.stringify(requests[0]).includes('选中的虚构注入')&&!JSON.stringify(requests[0]).includes('绝不应读取'));
     check('独立生成不改正文输出上限',await page.evaluate(()=>SillyTavern.getContext().chatCompletionSettings.openai_max_tokens)===originalCap);
-    await textarea.fill('');await page.locator('#uaa-dynamic button').first().click();check('动态候选只填入、聊天长度不变',await textarea.inputValue()==='先观察虚构场景。'&&await page.evaluate(()=>SillyTavern.getContext().chat.length)===chatLength);
+    await setDraft('');await page.locator('#uaa-dynamic button').first().click();check('动态候选只填入、聊天长度不变',await textarea.inputValue()==='先观察虚构场景。'&&await page.evaluate(()=>SillyTavern.getContext().chat.length)===chatLength);
     await set('生成模式','quiet');await page.locator('#uaa-generate').click();await waitDone();
     check('原生 generateQuietPrompt 生成且恢复输出长度',await page.locator('#uaa-dynamic button').count()===2&&await page.evaluate(()=>SillyTavern.getContext().chatCompletionSettings.openai_max_tokens)===originalCap);
     await set('生成模式','raw');fail=true;await page.locator('#uaa-generate').click();await waitDone();check('网络失败显示错误并保留草稿',(await status()).includes('生成失败')&&await textarea.inputValue()==='先观察虚构场景。');fail=false;
@@ -86,7 +90,7 @@ try {
     let releaseRaw;hold=new Promise(r=>releaseRaw=r);const beforeOverlap=requests.length;
     await page.locator('#uaa-generate').click();await page.waitForFunction(()=>document.getElementById('uaa-generate').disabled);
     while(requests.length===beforeOverlap)await page.waitForTimeout(20);
-    hold=null;await textarea.fill('玩家主动发送的虚构测试内容');
+    hold=null;await setDraft('玩家主动发送的虚构测试内容');
     await page.locator('#send_but').click();
     await page.waitForFunction(n=>SillyTavern.getContext().chat.length>=n+2,chatLength);
     check('独立请求未完成时玩家仍可正常发送正文',requests.length===beforeOverlap+2&&requests.at(-1).max_tokens===originalCap);
@@ -99,7 +103,7 @@ try {
     await page.waitForTimeout(1400);await waitDone();check('自动生成开启后每批一次',requests.length===before+1);
     await set('正文完成后自动生成',false);
     await set('User 偏好','虚构偏好持久化测试');await page.waitForTimeout(1800);await page.reload();await page.waitForSelector('#uaa-panel');
-    await page.waitForFunction(async()=>!(await import('/scripts/action-loader.js')).loader.isBlocking());
+    await waitReady();
     check('设置通过原生扩展设置持久化',await field('User 偏好').inputValue()==='虚构偏好持久化测试');
     await page.locator('#uaa-fixed button').click();
     await page.setViewportSize({width:390,height:844});

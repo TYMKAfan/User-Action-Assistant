@@ -1,5 +1,5 @@
 #uaa-panel {width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:8px;background:var(--SmartThemeBlurTintColor,transparent);flex-shrink:0;color:var(--SmartThemeBodyColor,inherit);}
-#uaa-panel[hidden],#uaa-body[hidden]{display:none!important;}
+#uaa-panel[hidden],#uaa-body[hidden],.uaa-field[hidden]{display:none!important;}
 .uaa-head {display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
 .uaa-head strong{margin-right:auto;font-size:.95em;}
 #uaa-panel .uaa-button,#uaa-settings .uaa-button,.uaa-dialog .uaa-button {width:auto;height:auto;min-height:26px;padding:4px 8px;margin:0;white-space:normal;cursor:pointer;}

@@ -1,39 +1,45 @@
 # 测试与隔离环境
 
-常规检查（无需 npm install）：
+常规检查无需 npm install，开发测试使用 Node.js 22+：
 
 ```powershell
 npm test
 npm run check
 ```
 
-`tests/runtime.test.js` 执行真实 index.js 的主体，替换 DOM、时钟和酒馆适配器；它不是浏览器或供应商集成测试。`tests/integration.mjs` 使用已有 Playwright 驱动真正的酒馆页面，原生生成方法不被替换，仅拦截模型网络响应；所有非测试源的浏览器请求均被阻止。
+core/runtime/connection 单元测试分别覆盖提示词与迁移、真实 index.js 的 DOM/时钟适配行为、独立请求和取消。check 自动对项目及 tests 中所有 JS/MJS 做语法检查，不执行测试模块。
 
-## 真实集成测试
+## 一次性隔离集成
 
-所有安装和运行只允许在本项目内的隔离测试目录。不要将脚本指向日常酒馆或私人数据实例；它会创建或覆盖 `UAA_Isolated_Test` 虚构角色及该测试用户的偏好。运行前确认目标服务的程序路径、dataRoot 和监听端口属于本项目隔离实例；仅检查 URL 是 localhost 不足以证明隔离。
-
-酒馆服务端须使用全新数据目录，关闭扩展自动更新和 tokenizer 下载，监听 127.0.0.1。按需从可信本机源码只读复制受 Git 控制的程序文件，不复制日常 data、config.yaml 或第三方插件。测试副本的运行依赖独立复制或安装到项目测试目录，不使用指向日常酒馆 node_modules 的联接；不得运行任何会更新原酒馆或共享依赖的命令。构建缓存、浏览器临时资料以及测试进程的 TEMP/TMP 都应定位到本项目临时目录。
-
-历史测试布局为 `.local/sillytavern`、`.local/st-data`，端口 18765；这些可重建文件现已清理，没有常驻测试酒馆。下一次测试按上述隔离要求按需准备。扩展文件仅安装到隔离用户的 extensions/User-Action-Assistant，根 manifest/index/core/style 必须存在。
+只允许使用本项目内的测试实例，禁止指向日常酒馆。运行入口为 tests/run-isolated.mjs；不再要求手动启动一个未知 localhost 服务。准备以下环境变量（路径使用本机已经安装的工具）：
 
 ```powershell
-# 在隔离酒馆目录启动服务；此处示例中的 dataRoot 应使用项目内绝对路径。
-node server.js --dataRoot <隔离数据绝对路径> --port 18765 --listen false --autorun false
-
-# 在本项目另一终端运行，路径按当前机器的现有安装填写。
-$env:ST_TEST_URL = 'http://127.0.0.1:18765'
-$env:ST_PLAYWRIGHT_MODULE = '<现有 Playwright 包目录>'
-$env:ST_CHROMIUM_PATH = '<兼容 Chromium 可执行文件>'
+$env:ST_SOURCE = 'D:\User Program Files\SillyTavern'
+$env:ST_PLAYWRIGHT_MODULE = 'D:\Development\Projects\AI-RP-Lite\app\node_modules\playwright'
+$env:ST_CHROMIUM_PATH = 'D:\Development\Cache\playwright\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe'
 npm run test:integration
 ```
 
-测试报告及截图放 `test-results/`，隔离资料放 `.local/`，均被 Git 忽略。只提交不含私人数据的汇总记录。任务结束时关闭服务及浏览器，删除可重建的隔离程序、虚构用户数据、缓存和无用截图，只保留确有审计用途的简要结果。历史 v0.1.1 的 20 项集成检查摘要归档于 `test-results/baseline-v0.1.1/integration.json`（1038 字节）。
+ST_SOURCE 仅用于只读复制可信源码和依赖，目前目标固定为已核验的 1.19.1。脚本复制 Git 跟踪的程序文件、独立的 node_modules（Windows 使用 robocopy /E /XJ，绝不使用 /MIR；其他平台复制并解引用），不读取原 data 或 config.yaml，不运行 npm install，不更新日常酒馆。测试副本无指向日常依赖的目录联接。
 
-清理前核对目标绝对路径在项目内；如果旧环境仍有目录联接，先核对目标并仅移除联接自身，确认无重解析点后才递归清理。正式测试源码保留在 `tests/`，不能按生成产物删除。
+运行时会：
+
+1. 在 `.local/isolated-随机后缀/` 内准备程序、独立依赖、默认配置、虚构用户数据、TEMP/TMP/TMPDIR 及编译缓存。
+2. 关闭可下载 tokenizer、服务端插件和自动更新，仅监听自己的回环端口；创建随机实例标记，只有持有相同标记的测试才能执行角色/设置写入。
+3. 先跑原有 20 项浏览器回归（模型网络响应被模拟），再跑 independent.integration.mjs：浏览器调用真实原生代理，服务端实际连接本机模拟 OpenAI 兼容服务。
+4. 新增检查正文配置和活动密钥保持、未连接正文、独立认证/参数、非法 JSON/空响应/认证错误、取消、超时、正文并发、无密钥、刷新及移动视口。
+5. 最后核对隔离安装的五个运行文件与当前项目哈希一致，停止自有服务、关闭浏览器并清理整个生成环境。
+
+测试框架用原生相同的 value/input 事件构造虚构草稿并断言前提，再点击真实按钮检查草稿行为；不将无头浏览器中文输入焦点时序当作插件逻辑。正文并发后等待实际收到消息和原生空闲状态，采用同步谓词检查，避免把消息已出现当作整个生成流程已结束。新增模拟凭据均以 synthetic 命名，不使用用户真实 API Key。
+
+## 报告与收尾
+
+报告及截图位于被 Git 忽略的 test-results/。失败时会留下仅含虚构资料的服务器日志/截图便于本轮排查；任务结束时清理无用的失败日志、截图和临时实例，只归档简要 JSON 结果。历史摘要位于 test-results/baseline-v0.1.1/integration.json。
+
+正式测试源码保留在 tests/。任何递归清理前必须核对绝对路径在项目内；旧环境若有联接，先只删除联接自身，不能沿联接清理日常酒馆。脚本会拒绝清理存在异常链接的测试树。
 
 ## 安装/更新与发布
 
-原生 `/api/extensions/install` 只接受 HTTP(S) Git 地址。可在隔离环境使用本机智能 HTTP Git 镜像验证克隆及更新；这不等于已从 GitHub 实际安装。成功推送后还应使用公开 HTTPS 仓库地址重复验证；本项目已于 2026-12-02 完成该验证，详见 HANDOVER.md。
+原生 /api/extensions/install 只接受 HTTP(S) Git 地址。v0.1.1 已完成真实 GitHub 安装与更新验收。v0.2.0 的隔离文件安装及原生加载以本轮报告为准，发布后可对 GitHub 浅克隆做运行文件哈希校验；不得把文件克隆校验说成日常酒馆安装成功。
 
-发布检查：`npm test`、`npm run check`、适用集成检查；检查 `git diff --check`、待提交清单与整个历史，确认无 .local、报告、凭据或私人数据。manifest/package/README/UI 版本一致。不要改写 v0.1.0 历史；修复使用新的 0.1.1 标签。
+发布前检查 npm test、npm run check、适用隔离集成、git diff --check、待提交文件和凭据模式。manifest/package/README/UI 版本一致；不得移动已有 v0.1.1 标签。发布本版使用新的 v0.2.0 标签，详细状态以 HANDOVER.md 为准。

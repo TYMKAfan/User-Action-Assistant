@@ -1,1 +1,1 @@
-{"display_name":"User 行为决策助手","loading_order":90,"requires":[],"optional":[],"js":"index.js","css":"style.css","author":"OpenAI ChatGPT","version":"0.1.1","homePage":"https://github.com/TYMKAfan/User-Action-Assistant","minimum_client_version":"1.19.1","auto_update":false}
+{"display_name":"User 行为决策助手","loading_order":90,"requires":[],"optional":[],"js":"index.js","css":"style.css","author":"OpenAI ChatGPT","version":"0.2.0","homePage":"https://github.com/TYMKAfan/User-Action-Assistant","minimum_client_version":"1.19.1","auto_update":false}
