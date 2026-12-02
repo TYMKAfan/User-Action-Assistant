@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULTS,buildPrompt,parseOptions,fixedOptions,fingerprint,summaryOf} from '../core.js';
+const c={name1:'甲',name2:'乙',chatId:'x',characterId:0,chat:[{is_user:true,mes:'较早的命令'},{mes:'最新剧情',extra:{memory:'旧总结'}}],extensionPrompts:{'1_memory':{value:'新总结'},other:{value:'额外注入'},private:{value:'不选的内容'}},characters:[{data:{description:'角色描述'}}],powerUserSettings:{persona_description:'User 人设'}};
+test('组合偏好、规则、最近剧情、总结、人设和指定注入',()=>{const p=buildPrompt(c,{...DEFAULTS,recent:1,preference:'倾向A',rules:'规则B',extra:'补充C',injectionKeys:'other'});for(const x of ['倾向A','规则B','补充C','最新剧情','新总结','角色描述','User 人设','额外注入'])assert.ok(p.includes(x),x);for(const x of ['较早的命令','旧总结','不选的内容'])assert.ok(!p.includes(x),x);});
+test('关闭可选来源，读取历史总结后备',()=>{const p=buildPrompt(c,{...DEFAULTS,summary:false,card:false,persona:false});assert.ok(!p.includes('新总结'));assert.ok(!p.includes('角色描述'));assert.equal(summaryOf({...c,extensionPrompts:{}}),'旧总结');});
+test('解析标准 JSON、代码块及带思考输出',()=>{for(const v of ['[{"label":"A","text":"行动"}]','```json\n[{"label":"A","text":"行动"}]\n```','<think>内部</think>\n{"options":[{"label":"A","text":"行动"}]}'])assert.deepEqual(parseOptions(v,5),[{label:'A',text:'行动'}]);});
+test('列表后备、去重、数量上限及无效文本',()=>{assert.equal(parseOptions('1. 甲\n2. 甲\n3. 乙\n4. 丙',2).length,2);assert.deepEqual(parseOptions('普通正文',5),[]);});
+test('固定按钮支持独立标签和保留分隔符',()=>{assert.deepEqual(fixedOptions('标签|输入|额外\n纯文字\n空|'),[{label:'标签',text:'输入|额外'},{label:'纯文字',text:'纯文字'}]);});
+test('聊天指纹识别切换和编辑，不受初始 swipe_id 设置影响',()=>{assert.notEqual(fingerprint(c),fingerprint({...c,chatId:'y'}));assert.notEqual(fingerprint(c),fingerprint({...c,chat:[{mes:'编辑'}]}));assert.equal(fingerprint(c),fingerprint({...c,chat:c.chat.map(m=>({...m,swipe_id:0}))}));});
+test('保留最近长消息末尾',()=>{const p=buildPrompt({...c,chat:[{mes:'不应出现'+ 'x'.repeat(2000)+'结尾'}]},{...DEFAULTS,historyChars:1000});assert.ok(p.includes('结尾'));assert.ok(!p.includes('不应出现'));});

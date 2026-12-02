@@ -1,0 +1,21 @@
+#uaa-panel {width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid var(--SmartThemeBorderColor,#666);border-radius:8px;background:var(--SmartThemeBlurTintColor,transparent);flex-shrink:0;color:var(--SmartThemeBodyColor,inherit);}
+#uaa-panel[hidden],#uaa-body[hidden]{display:none!important;}
+.uaa-head {display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.uaa-head strong{margin-right:auto;font-size:.95em;}
+#uaa-panel .uaa-button,#uaa-settings .uaa-button,.uaa-dialog .uaa-button {width:auto;height:auto;min-height:26px;padding:4px 8px;margin:0;white-space:normal;cursor:pointer;}
+#uaa-body{max-height: min(34vh,320px);overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-top:5px;}
+#uaa-status{font-size:.82em;opacity:.8;overflow-wrap:anywhere;}
+#uaa-dynamic{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:5px;}
+#uaa-panel .uaa-option{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;line-height:1.35;overflow-wrap:anywhere;}
+.uaa-option span{font-size:.88em;font-weight:normal;}
+#uaa-fixed{display:flex;gap:5px;flex-wrap:wrap;}
+#uaa-settings{border-bottom:1px solid var(--SmartThemeBorderColor,#666);padding:8px 0;}
+#uaa-settings summary{font-weight:bold;cursor:pointer;}
+.uaa-field{display:flex;flex-direction:column;gap:3px;margin:8px 0;align-items:stretch;}
+.uaa-field input[type=checkbox]{align-self:flex-start;}
+.uaa-field small{opacity:.8;line-height:1.35;}
+.uaa-field textarea{resize:vertical;min-height:60px;}
+.uaa-keys{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85em;}
+.uaa-dialog{width:min(90vw,720px);max-height:85vh;background:var(--SmartThemeBlurTintColor,#262626);color:var(--SmartThemeBodyColor,#eee);border:1px solid var(--SmartThemeBorderColor,#666);border-radius:8px;padding:14px;}
+.uaa-dialog textarea{height:50vh;width:100%;box-sizing:border-box;}
+.uaa-dialog::backdrop{background:#0008;}
