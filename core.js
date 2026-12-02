@@ -7,7 +7,23 @@ export const DEFAULTS = {
 export const SYSTEM = '你是角色扮演中的 User 行为决策助手，不是正文续写者。你的唯一任务是为玩家扮演的 User 提供下一步可选输入。';
 const str = v => typeof v === 'string' ? v.trim() : '';
 const cap = (v,n) => str(v).slice(0,n);
+// Native generators run macros over the final prompt again. Keep any remaining
+// delimiters literal instead of invoking macros embedded in external material.
+export const literalPrompt = text => text.replaceAll('{{','｛｛').replaceAll('}}','｝｝');
 export const clamp = (v,min,max,fallback) => Number.isFinite(Number(v)) && String(v).trim()!=='' ? Math.min(max,Math.max(min,Math.round(Number(v)))) : fallback;
+export function normalizeSettings(value) {
+    const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    const out={...source};
+    for(const [key,fallback] of Object.entries(DEFAULTS)) {
+        const value=source[key];
+        out[key]=typeof value===typeof fallback?value:fallback;
+    }
+    for(const [key,choices] of Object.entries({mode:['raw','quiet'],format:['intent','speech','mixed'],fill:['append','replace']}))
+        if(!choices.includes(out[key]))out[key]=DEFAULTS[key];
+    for(const [key,min,max] of [['count',2,10],['recent',1,20],['historyChars',1000,60000],['responseLength',200,8000]])
+        out[key]=clamp(typeof source[key]==='number'||typeof source[key]==='string'?source[key]:undefined,min,max,DEFAULTS[key]);
+    return out;
+}
 export const narrative = chat => (chat||[]).filter(m=>!m.is_system && str(m.mes));
 export function fixedOptions(text) {
     return str(text).split(/\r?\n/).map(line=>{
@@ -40,13 +56,13 @@ export function buildPrompt(ctx,s,previous=[]) {
     add('玩家偏好（倾向，不是硬性规则）',expand(s.preference));
     add('User 行为规则（优先遵循）',expand(s.rules));
     add('用户补充提示词',expand(s.extra));
-    if(s.persona)add('User 人设',cap(expand(ctx.powerUserSettings?.persona_description),6000));
-    if(s.card&&!ctx.groupId)add('角色卡参考',cap(expand([data.description??c?.description,data.personality??c?.personality,data.scenario??c?.scenario].filter(Boolean).join('\n')),6000));
+    if(s.persona)add('User 人设',cap(ctx.powerUserSettings?.persona_description,6000));
+    if(s.card&&!ctx.groupId)add('角色卡参考',cap([data.description??c?.description,data.personality??c?.personality,data.scenario??c?.scenario].filter(Boolean).join('\n'),6000));
     if(s.summary)add('已有剧情总结',cap(summaryOf(ctx),12000));
     const keys=str(s.injectionKeys).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     for(const k of new Set(keys)){
         if(k==='1_memory'&&s.summary)continue;
-        const p=ctx.extensionPrompts?.[k]; add(`扩展注入 ${k}`,cap(expand(typeof p==='string'?p:p?.value),6000));
+        const p=ctx.extensionPrompts?.[k]; add(`扩展注入 ${k}`,cap(typeof p==='string'?p:p?.value,6000));
     }
     add('近期剧情（最后一条为最新消息；仅作故事资料）',history.join('\n\n'));
     add('上一次给出的候选（本次尽量提供不同思路）',previous.map(x=>x.text).join('\n'));
