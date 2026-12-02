@@ -30,6 +30,6 @@ npm run test:integration
 
 ## 安装/更新与发布
 
-原生 `/api/extensions/install` 只接受 HTTP(S) Git 地址。可在隔离环境使用本机智能 HTTP Git 镜像验证克隆及更新；这不等于已从 GitHub 实际安装。最终仍需成功推送后，用公开 HTTPS 仓库地址重复验证。
+原生 `/api/extensions/install` 只接受 HTTP(S) Git 地址。可在隔离环境使用本机智能 HTTP Git 镜像验证克隆及更新；这不等于已从 GitHub 实际安装。成功推送后还应使用公开 HTTPS 仓库地址重复验证；本项目已于 2026-12-02 完成该验证，详见 HANDOVER.md。
 
 发布检查：`npm test`、`npm run check`、适用集成检查；检查 `git diff --check`、待提交清单与整个历史，确认无 .local、报告、凭据或私人数据。manifest/package/README/UI 版本一致。不要改写 v0.1.0 历史；修复使用新的 0.1.1 标签。

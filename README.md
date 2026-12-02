@@ -4,9 +4,9 @@ SillyTavern 浏览器端第三方扩展。根据玩家偏好、行为规则、�
 
 ## 安装
 
-当前验证目标为 SillyTavern 1.19.1；manifest 以此为最低版本，较旧版本尚未验证。发布状态见 [HANDOVER.md](HANDOVER.md)。目标仓库是 [TYMKAfan/User-Action-Assistant](https://github.com/TYMKAfan/User-Action-Assistant)，在代码成功推送前，它仍不能作为可用安装源。
+当前验证目标为 SillyTavern 1.19.1；manifest 以此为最低版本，较旧版本尚未验证。v0.1.1 已发布至 [TYMKAfan/User-Action-Assistant](https://github.com/TYMKAfan/User-Action-Assistant)，并在隔离酒馆通过真实 GitHub 安装和更新检查。发布记录见 [HANDOVER.md](HANDOVER.md)。
 
-发布后，在酒馆的扩展管理中选择“从云端安装 / Install extension”，输入上述 HTTPS 仓库地址。默认安装到当前用户；刷新页面后检查面板。开发使用 SSH origin，安装用户使用 HTTPS 地址。后续在扩展管理中检查并执行更新，然后刷新页面；`auto_update:false` 仅关闭自动更新，不影响手动更新。ZIP 手工复制不包含 Git 元数据，无法按同一方式拉取更新。
+在酒馆的扩展管理中选择“从云端安装 / Install extension”，输入上述 HTTPS 仓库地址。默认安装到当前用户；刷新页面后检查面板。开发使用 SSH origin，安装用户使用 HTTPS 地址。后续在扩展管理中检查并执行更新，然后刷新页面；`auto_update:false` 仅关闭自动更新，不影响手动更新。ZIP 手工复制不包含 Git 元数据，无法按同一方式拉取更新。
 
 手工安装：
 
