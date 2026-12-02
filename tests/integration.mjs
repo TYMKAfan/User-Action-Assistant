@@ -30,6 +30,7 @@ const field=label=>page.locator('#uaa-settings label').filter({has:page.locator(
 try {
     await page.goto(base,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#uaa-panel',{timeout:60000});
+    await page.waitForFunction(async()=>!(await import('/scripts/action-loader.js')).loader.isBlocking());
     await page.waitForFunction(()=>globalThis.SillyTavern?.getContext().characters);
     check('真实扩展加载及面板挂载',await page.locator('#uaa-panel').count()===1);
     await page.evaluate(async()=>{
@@ -98,11 +99,13 @@ try {
     await page.waitForTimeout(1400);await waitDone();check('自动生成开启后每批一次',requests.length===before+1);
     await set('正文完成后自动生成',false);
     await set('User 偏好','虚构偏好持久化测试');await page.waitForTimeout(1800);await page.reload();await page.waitForSelector('#uaa-panel');
+    await page.waitForFunction(async()=>!(await import('/scripts/action-loader.js')).loader.isBlocking());
     check('设置通过原生扩展设置持久化',await field('User 偏好').inputValue()==='虚构偏好持久化测试');
+    await page.locator('#uaa-fixed button').click();
     await page.setViewportSize({width:390,height:844});
     check('移动视口面板宽度可用',await page.locator('#uaa-panel').evaluate(n=>n.getBoundingClientRect().width<=390));
     check('无页面脚本异常',errors.length===0);
-    await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/isolated-mobile.png'});
+    await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/isolated-mobile.png',animations:'disabled'});
     await writeFile('test-results/integration.json',JSON.stringify({date:'2026-12-02',sillyTavern:'1.19.1',checks,modelRequests:requests.length,modelResponses:'mocked',errors},null,2));
 } catch(e) {
     console.error('FAILED',e.message,'status:',await status().catch(()=>''));
