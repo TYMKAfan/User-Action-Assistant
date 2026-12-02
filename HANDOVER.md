@@ -7,6 +7,7 @@
 - 本机 AutoClaw 2.6.0.530 随附 ZCode CLI 0.17.1，help/version 和独立 OAuth 授权已验证。私有状态全部保留在项目 `.local/autoclaw`；不共享至 GitHub 或其他设备。
 - CLI 自动选择 BigModel Individual Coding Plan / GLM-5.3；两次真实请求尝试均被 1113（资源不足）拒绝。无头 `--prompt '/model'` 也会请求模型，不能作为只读管理命令。未取得成功 JSON，尚未验收续接、审批和文件修改。
 - 用户选择先由 AutoClaw 核查桌面额度的正式调用入口；不能把同账号登录当作共用额度的证据，也不购买套餐或搬运桌面凭据。待转交任务及完整边界见 docs/AUTOCLAW-VALIDATION.md。没有已完成的跨设备协作工作流。
+- 后续反馈已收到：AutoClaw 报告桌面使用 zwork-managed / GLM-5.3-Flash，未找到正式本地托管积分入口。其“CLI 未登录”来自默认目录检查，已按本项目隔离授权路径纠正；官方 ZCode 文档只支持关联 Coding Plan 的额度说明，不能推出桌面托管积分共用。下一步待用户选择通用 API 或桌面手动文件交接；尚未执行遥控/Bot 接入或另一项目中的示例。
 - 本轮仅更新开发记录，不修改插件代码、manifest、版本标签、GitHub 默认分支或日常酒馆。重新执行 npm test 30/30、npm run check 11 项语法检查及差异检查通过；因运行代码未变，未重跑酒馆集成。
 - 原始回包、OAuth 输出、失败数据库/rollout、日志、缓存和临时启动器已清理，临时进程已退出；只保留后续验证需要的本机加密授权状态及口令文件，并在本地 README 说明用途。摘要 test-results/autoclaw-interface-check.json 被 Git 忽略，不含账号、Cookie 或临时授权链接。文档同步以远端提交核对为准。
 

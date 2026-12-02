@@ -66,7 +66,7 @@ SillyTavern 浏览器端第三方扩展。根据玩家偏好、行为规则、�
 
 开发安装与运行仅限项目内隔离测试目录，不影响日常酒馆。独立 API/模型配置已实现，真实供应商验证尚待后续 API 与测试预算。隔离测试脚本使用独立依赖副本及实例身份校验，并在结束时清理生成环境；正式测试源码和简要结果保留在对应目录。
 
-开发协作：AutoClaw 随附 CLI 的入口与正常授权已验证，但真实任务被 Coding Plan 资源不足拒绝，尚未接入开发流程。桌面额度能否调用仍待核查；跨设备复用边界、实测记录及验收条件见 [AutoClaw 接入核查](docs/AUTOCLAW-VALIDATION.md)。
+开发协作：AutoClaw 随附 CLI 的入口与隔离授权已验证，但真实任务被 Coding Plan 资源不足拒绝，尚未接入开发流程。官方 Coding Plan 关联说明不代表共享桌面托管积分，目前没有已验收的桌面额度调用链路；跨设备复用边界、反馈复核及验收条件见 [AutoClaw 接入核查](docs/AUTOCLAW-VALIDATION.md)。
 
 参考：
 - https://docs.sillytavern.app/for-contributors/writing-extensions/
